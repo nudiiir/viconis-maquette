@@ -12,7 +12,8 @@ a{color:inherit}
 /* Le film */
 #film{position:relative}
 html.lock,html.lock *{touch-action:pinch-zoom;overscroll-behavior:none}
-#stage{position:relative;touch-action:pinch-zoom;overscroll-behavior:none;height:100vh;height:100svh;height:100dvh;overflow:hidden;background:#d9e6ed url(../media/f/0.webp) top/cover}
+#stage{position:relative;touch-action:pinch-zoom;overscroll-behavior:none;height:100vh;height:100svh;height:100dvh;overflow:hidden;background:#d9e6ed url(../media/f/2.webp) bottom/cover}
+.wide #stage{background-image:none}
 #stage.on{background-image:none}
 #stage canvas{position:absolute;display:block}
 #back{inset:0;width:100%;height:100%;display:none!important}
@@ -198,3 +199,4 @@ html:not(.wide) :is(#c10,#c12){padding-top:calc(44*var(--u))}
 #c13 h2{font-size:calc(62*var(--u))}
 #c14 h2{font-size:calc(41*var(--u))}
 .wide #c6 p{justify-content:flex-start}.wide #c6 p span{margin:0}
+html:not(.wide) #c2 .hint{position:absolute;left:0;right:0;bottom:8px;margin:0;font-size:16px;line-height:1.2}

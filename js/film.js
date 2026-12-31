@@ -15,6 +15,7 @@
 
   /* Un arrêt par texte, en secondes du film */
   const STOPS = [0, 3.1667, 5, 7.4, 9.5, 15, 21.5, 25.5, 30, 37, 41.4, 45.6, 54.4, 58.25], LAST = STOPS.length - 1;
+  const HOME = 1;            // la page s'ouvre ici, sur la branche ; en remontant, on découvre l'arbre
   /* Chaque texte est visible entre ces deux secondes */
   const VISIBLE = [[-1, .3], [1.5, 3.45], [3.6, 5.3], [5.95, 7.75], [8.3, 9.8], [13.9, 15.8], [19.3, 22], [24.5, 26], [27.6, 30.5], [35.6, 38.1], [40.1, 41.9], [43.9, 46.1], [51.4, 54.8], [57.2, 99]];
   /* Changements de scène : au lieu de glisser hors du cadre, coupé en deux, le personnage s'efface et le suivant apparaît.
@@ -26,7 +27,7 @@
   /* Les trois ingrédients : position dans l'image, couleur, rayon */
   const INGREDIENTS = [[.28, .655, '#2b6a2c', 13], [.543, .652, '#5a5a22', 22], [.668, .628, '#1746a8', 20]];
   /* Images fixes montrées pendant le chargement (numéro dans le film) */
-  const STILLS = [0, 102, 148, 194, 240, 310, 424, 470, 516, 562, 630, 752, 798, 844, 896, 1044, 1128, 1174, 1234, 1292, 1454, 1572, 1640, 1686, 1732, 1780, 1826, 1884, 1930, 2036, 2082, 2172, 2258, 2304, 2350, 2396, 2444, 2508, 2658, 2710, 2756, 2832, 2870];
+  const STILLS = [0, 102, 152, 194, 240, 310, 424, 470, 516, 562, 630, 752, 798, 844, 896, 1044, 1128, 1174, 1234, 1292, 1454, 1572, 1640, 1686, 1732, 1780, 1826, 1884, 1930, 2036, 2082, 2172, 2258, 2304, 2350, 2396, 2444, 2508, 2658, 2710, 2756, 2832, 2870];
 
   const lite = (navigator.deviceMemory || 8) < 6 || !!navigator.connection?.saveData;
   const movie = new FilmDecoder({ url: lite ? 'media/film-leger.mp4' : 'media/film.mp4', count: COUNT, lite, onReady: () => want() });
@@ -101,15 +102,15 @@
   });
 
   const caps = VISIBLE.map((_, i) => $('c' + (i + 1))), parts = caps.map(c => [...c.querySelectorAll('.m')]);
-  const lines = [...caps[1].querySelectorAll('.ln>span')], words = [...caps[2].querySelectorAll('.k')];
+  const hint = caps[1].querySelector('.hint'), lines = [...caps[1].querySelectorAll('.ln>span')], words = [...caps[2].querySelectorAll('.k')];
   const pieces = [...caps[4].querySelectorAll('.k')], free = [...caps[5].querySelectorAll('p span')], btn = caps[13].querySelector('.btn');
   const put = (e, o, y = 0, x = 0, z = 1, r = 0) => { e.style.opacity = o; e.style.transform = calm ? 'none' : `translate3d(${x}px,${y}px,0) scale(${z}) rotate(${r}deg)`; };
   const inOut = (e, p, a = 0, b = .12, c = .91, d = 1, y = 26) => put(e, seg(p, a, b) * (1 - seg(p, c, d)), y * (1 - seg(p, a, b)) - y * .8 * seg(p, c, d));
 
   /* une animation par texte ; p va de 0 (absent) à 1 (parti) */
   const play = [
-    p => { const q = seg(p, .55, 1); put(parts[0][0], 1 - q, -70 * q); put(parts[0][1], 1 - q, 60 * q); $('tag').style.opacity = 1 - q; },
-    p => lines.forEach((e, i) => { const a = seg(p, i * .05, .09 + i * .05), z = seg(p, .92, 1); e.style.transform = `translateY(${calm ? 0 : (1 - a) * 112 - z * 112}%)`; e.style.opacity = calm ? a * (1 - z) : 1; }),
+    p => { const q = seg(p, .55, 1); put(parts[0][0], 1 - q, -70 * q); put(parts[0][1], 1 - q, 60 * q); },
+    p => lines.forEach((e, i) => { const a = seg(p, i * .05, .09 + i * .05), z = seg(p, .92, 1); e.style.transform = `translateY(${calm ? 0 : (1 - a) * 112 - z * 112}%)`; e.style.opacity = calm ? a * (1 - z) : 1; hint.style.opacity = seg(p, .12, .22) * (1 - seg(p, .9, .97)); }),
     p => { const z = 1 - seg(p, .94, 1); words.forEach((e, i) => { const a = seg(p, .01 + i * .018, .05 + i * .018); put(e, a * z, (1 - a) * 8); }); },
     p => {
       inOut(parts[3][0], p, 0, .07, .94, 1, 14);
@@ -165,6 +166,8 @@
   /* fin de geste : l'élan continue et se pose sur le premier texte rencontré */
   function release(v) {
     const i = section(s), L = len[i], way = Math.sign(v), far = s + v * 340;
+    // entre l'arbre et la branche, on ne s'arrête jamais en chemin
+    if (i < HOME) return settleTo(mark[s - mark[i] < L * .14 ? i : mark[i + 1] - s < L * .14 ? i + 1 : (way || movie.dir) < 0 ? i : i + 1], 330);
     if (Math.abs(v) > .06) {
       const next = way > 0 ? mark.find(p => p > s + L * .07) ?? mark[LAST] : mark.findLast(p => p < s - L * .07) ?? 0;
       const to = (far - next) * way > -L * .2 ? next : far;
@@ -253,7 +256,7 @@
 
   /* ---- Boucle ---- */
   const bar = $('bar'), num = bar.lastElementChild, skip = $('skip');
-  const state = VISIBLE.map((_, i) => i ? -1 : 0);   // -1 absent, 0 écrit, 1 parti
+  const state = VISIBLE.map((_, i) => i < HOME ? 1 : -1);   // -1 absent, 0 écrit, 1 parti
   let t = 0, cur = 0, raf = 0, last = 0, still = 1, pace = .016, veil = 1, drawn = '', backed = null, pct = '';
   function want() { if (!raf) raf = requestAnimationFrame(tick); }
 
@@ -288,9 +291,10 @@
     movie.move(cur, dir, speed);
     paint(moving);
 
-    const shown = seg(t, .05, .6);
+    const shown = seg(t, STOPS[HOME] + .05, STOPS[HOME] + .5);
+    $('tag').style.opacity = 1 - shown;
     bar.style.opacity = skip.style.opacity = shown; skip.style.visibility = shown ? 'visible' : 'hidden';
-    const v = Math.round(clamp(t / STOPS[LAST]) * 100) + '\u202f%';
+    const v = Math.round(clamp((t - STOPS[HOME]) / (STOPS[LAST] - STOPS[HOME])) * 100) + '\u202f%';
     if (v !== pct) num.textContent = pct = v;
 
     if (write(dt) || moving || still < 1) want();
@@ -363,7 +367,6 @@
       if (show !== el.classList.contains('show')) {
         el.classList.toggle('show', show);
         if (n === 3) $('links').style.display = show ? '' : 'none';
-        if (!n) $('tag').style.display = show ? '' : 'none';
       }
       if (show) play[n](x <= 0 ? ENTER[n] * (1 + x) : LEAVE[n] + (1 - LEAVE[n]) * x);
     }
@@ -371,18 +374,21 @@
   }
 
   /* ---- Démarrage ---- */
-  stage.addEventListener('click', e => { if (!e.target.closest('a,button') && s < 20) playTo(1); });
+  stage.addEventListener('click', e => { if (!e.target.closest('a,button') && s < mark[HOME] + 20) playTo(s < mark[HOME] - 20 ? HOME : HOME + 1); });
   for (const b of [btn, skip]) b.addEventListener('click', e => { e.preventDefault(); anim = null; scrollTo({ top: below(), behavior: calm || b === skip ? 'instant' : 'smooth' }); gliding = performance.now() + 800; });
   new ResizeObserver(() => { if (stage.clientWidth !== W || stage.clientHeight !== H) size(); }).observe(stage);
   size(); lock();
-  if (scrollY > 2) { s = soft = st = mark[LAST]; t = STOPS[LAST]; state[0] = 1; caps[0].classList.remove('show'); $('tag').style.display = 'none'; }
+  s = soft = st = mark[HOME]; t = STOPS[HOME];
+  if (scrollY > 2) { s = soft = st = mark[LAST]; t = STOPS[LAST]; state[HOME] = 1; }
   $('links').style.display = 'none';
   document.fonts?.ready.then(() => { drawLinks(); want(); });
-  const loadStill = k => {
-    if (k >= STILLS.length) return;
+  const first = [2, 1, 0];   // d'abord l'image d'ouverture, puis l'arbre au-dessus
+  const loadStill = n => {
+    if (n >= STILLS.length) return;
+    const k = first[n] ?? n;
     const m = new Image();
-    m.onload = () => { stills[k] = m; want(); loadStill(k + 1); };
-    m.onerror = () => loadStill(k + 1);
+    m.onload = () => { stills[k] = m; want(); loadStill(n + 1); };
+    m.onerror = () => loadStill(n + 1);
     m.src = `media/f/${k}.webp`;
   };
   loadStill(0);
