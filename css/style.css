@@ -199,4 +199,3 @@ html:not(.wide) :is(#c10,#c12){padding-top:calc(44*var(--u))}
 #c13 h2{font-size:calc(62*var(--u))}
 #c14 h2{font-size:calc(41*var(--u))}
 .wide #c6 p{justify-content:flex-start}.wide #c6 p span{margin:0}
-html:not(.wide) #c2 .hint{position:absolute;left:0;right:0;bottom:8px;margin:0;font-size:16px;line-height:1.2}

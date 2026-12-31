@@ -13,11 +13,11 @@
   const MIN_PACE = 2.1;      // vitesse minimale autour d'un texte (secondes de film par écran déroulé)
   const MAX_PACE = 3.8;      // jamais plus vite que 3,8 fois le film
 
-  /* Un arrêt par texte, en secondes du film */
-  const STOPS = [0, 3.1667, 5, 7.4, 9.5, 15, 21.5, 25.5, 30, 37, 41.4, 45.6, 54.4, 58.25], LAST = STOPS.length - 1;
+  /* Les arrêts, en secondes du film : l'arbre, puis un arrêt par texte. Le titre va de l'arbre à la branche. */
+  const STOPS = [0, 3.1667, 4.1, 5, 7.4, 9.5, 15, 21.5, 25.5, 30, 37, 41.4, 45.6, 54.4, 58.25], LAST = STOPS.length - 1;
   const HOME = 1;            // la page s'ouvre ici, sur la branche ; en remontant, on découvre l'arbre
   /* Chaque texte est visible entre ces deux secondes */
-  const VISIBLE = [[-1, .3], [1.5, 3.45], [3.6, 5.3], [5.95, 7.75], [8.3, 9.8], [13.9, 15.8], [19.3, 22], [24.5, 26], [27.6, 30.5], [35.6, 38.1], [40.1, 41.9], [43.9, 46.1], [51.4, 54.8], [57.2, 99]];
+  const VISIBLE = [[-1, 3.4], [3.68, 4.25], [4.52, 5.3], [5.95, 7.75], [8.3, 9.8], [13.9, 15.8], [19.3, 22], [24.5, 26], [27.6, 30.5], [35.6, 38.1], [40.1, 41.9], [43.9, 46.1], [51.4, 54.8], [57.2, 99]];
   /* Changements de scène : au lieu de glisser hors du cadre, coupé en deux, le personnage s'efface et le suivant apparaît.
      [début, fin de l'effacement, début, fin de l'apparition], en secondes du film */
   const FADES = [[32.25, 32.95, 33.35, 34.25], [39.1, 39.9, 42.1, 43]];
@@ -63,8 +63,8 @@
       len.push(L); linear.push(Math.min(.9, MIN_PACE / base * L / d)); mark.push(mark[i] + L);
     }
     span = VISIBLE.map(([a, b], i) => {
-      const L0 = len[Math.max(0, i - 1)], L1 = len[Math.min(LAST - 1, i)], p = mark[i];
-      const x = i ? toTape(a) : -1e6, y = i < LAST ? toTape(b) : 1e9;
+      const L0 = len[i], L1 = len[Math.min(LAST - 1, i + 1)], p = mark[i + 1];
+      const x = i ? toTape(a) : -1e6, y = i < VISIBLE.length - 1 ? toTape(b) : 1e9;
       return [x, Math.min(Math.max(x + L0 * .16, p - L0 * .28), p - L0 * .06), y, y + L1 * .2];
     });
     const i = Math.min(LAST - 1, Math.floor(keep));
@@ -102,7 +102,7 @@
   });
 
   const caps = VISIBLE.map((_, i) => $('c' + (i + 1))), parts = caps.map(c => [...c.querySelectorAll('.m')]);
-  const hint = caps[1].querySelector('.hint'), lines = [...caps[1].querySelectorAll('.ln>span')], words = [...caps[2].querySelectorAll('.k')];
+  const lines = [...caps[1].querySelectorAll('.ln>span')], words = [...caps[2].querySelectorAll('.k')];
   const pieces = [...caps[4].querySelectorAll('.k')], free = [...caps[5].querySelectorAll('p span')], btn = caps[13].querySelector('.btn');
   const put = (e, o, y = 0, x = 0, z = 1, r = 0) => { e.style.opacity = o; e.style.transform = calm ? 'none' : `translate3d(${x}px,${y}px,0) scale(${z}) rotate(${r}deg)`; };
   const inOut = (e, p, a = 0, b = .12, c = .91, d = 1, y = 26) => put(e, seg(p, a, b) * (1 - seg(p, c, d)), y * (1 - seg(p, a, b)) - y * .8 * seg(p, c, d));
@@ -110,7 +110,7 @@
   /* une animation par texte ; p va de 0 (absent) à 1 (parti) */
   const play = [
     p => { const q = seg(p, .55, 1); put(parts[0][0], 1 - q, -70 * q); put(parts[0][1], 1 - q, 60 * q); },
-    p => lines.forEach((e, i) => { const a = seg(p, i * .05, .09 + i * .05), z = seg(p, .92, 1); e.style.transform = `translateY(${calm ? 0 : (1 - a) * 112 - z * 112}%)`; e.style.opacity = calm ? a * (1 - z) : 1; hint.style.opacity = seg(p, .12, .22) * (1 - seg(p, .9, .97)); }),
+    p => lines.forEach((e, i) => { const a = seg(p, i * .05, .09 + i * .05), z = seg(p, .92, 1); e.style.transform = `translateY(${calm ? 0 : (1 - a) * 112 - z * 112}%)`; e.style.opacity = calm ? a * (1 - z) : 1; }),
     p => { const z = 1 - seg(p, .94, 1); words.forEach((e, i) => { const a = seg(p, .01 + i * .018, .05 + i * .018); put(e, a * z, (1 - a) * 8); }); },
     p => {
       inOut(parts[3][0], p, 0, .07, .94, 1, 14);
@@ -256,7 +256,7 @@
 
   /* ---- Boucle ---- */
   const bar = $('bar'), num = bar.lastElementChild, skip = $('skip');
-  const state = VISIBLE.map((_, i) => i < HOME ? 1 : -1);   // -1 absent, 0 écrit, 1 parti
+  const state = VISIBLE.map((_, i) => i ? -1 : 0);   // -1 absent, 0 écrit, 1 parti
   let t = 0, cur = 0, raf = 0, last = 0, still = 1, pace = .016, veil = 1, drawn = '', backed = null, pct = '';
   function want() { if (!raf) raf = requestAnimationFrame(tick); }
 
@@ -292,7 +292,9 @@
     paint(moving);
 
     const shown = seg(t, STOPS[HOME] + .05, STOPS[HOME] + .5);
-    $('tag').style.opacity = 1 - shown;
+    // téléphone : le titre s'efface pendant que l'arbre passe derrière lui
+    const clear = wide ? 1 : 1 - seg(t, .1, .55) * (1 - seg(t, 2.3, 2.95));
+    caps[0].style.opacity = clear; $('tag').style.opacity = clear * (1 - shown);
     bar.style.opacity = skip.style.opacity = shown; skip.style.visibility = shown ? 'visible' : 'hidden';
     const v = Math.round(clamp((t - STOPS[HOME]) / (STOPS[LAST] - STOPS[HOME])) * 100) + '\u202f%';
     if (v !== pct) num.textContent = pct = v;
@@ -356,7 +358,7 @@
   /* textes : écrits et effacés par le doigt lui-même, dans les deux sens */
   function write(dt) {
     let busy = false;
-    for (let n = 0; n <= LAST; n++) {
+    for (let n = 0; n < VISIBLE.length; n++) {
       const [a, b, c, d] = span[n], q = state[n];
       const goal = st <= a ? -1 : st < b ? (st - a) / (b - a) - 1 : st <= c ? 0 : st < d ? (st - c) / (d - c) : 1;
       const step = dt / (n === 2 || n === 3 || n === 10 ? .75 : .42);
@@ -379,7 +381,7 @@
   new ResizeObserver(() => { if (stage.clientWidth !== W || stage.clientHeight !== H) size(); }).observe(stage);
   size(); lock();
   s = soft = st = mark[HOME]; t = STOPS[HOME];
-  if (scrollY > 2) { s = soft = st = mark[LAST]; t = STOPS[LAST]; state[HOME] = 1; }
+  if (scrollY > 2) { s = soft = st = mark[LAST]; t = STOPS[LAST]; state[0] = 1; caps[0].classList.remove('show'); }
   $('links').style.display = 'none';
   document.fonts?.ready.then(() => { drawLinks(); want(); });
   const first = [2, 1, 0];   // d'abord l'image d'ouverture, puis l'arbre au-dessus
