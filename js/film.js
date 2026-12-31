@@ -117,7 +117,7 @@
       links.forEach((k, i) => {
         const s = .05 + i * .1, a = seg(p, s, s + .05), l = seg(p, s + .02, s + .08), w = seg(p, s + .05, s + .11);
         k.ring.style.opacity = a * z; k.ring.setAttribute('r', k.r * (1 + (1 - a) * 1.4));
-        k.path.style.strokeDashoffset = k.length * (1 - l); k.path.style.opacity = l * z * .8;
+        k.path.style.strokeDashoffset = k.length * (1 - l); k.path.style.opacity = wide ? l * z * .8 : 0;
         put(parts[3][i + 1], w * z, (1 - w) * 26);
       });
     },

@@ -165,3 +165,36 @@ footer p{max-width:46em}
 @media(prefers-reduced-motion:reduce){#cta{transition:none}}
 
 .note{margin-top:.8em;font-size:16px;opacity:.75}
+
+/* Textes du film : grands, serrés, deux graisses */
+.c h1,.c h2{letter-spacing:-.032em;line-height:1.04;font-weight:350;white-space:nowrap}
+.c h2 b{font-weight:600}
+.c p{letter-spacing:-.005em}
+.ln{padding-bottom:.16em;margin-bottom:-.16em}
+#c1 h1{font-size:calc(66*var(--u))}
+#c1 h2{font-size:calc(41*var(--u))}
+#c1 h2 b{display:block;font-size:1.62em;letter-spacing:-.02em;line-height:1}
+#c2 h2{font-size:calc(47*var(--u))}
+#c3 h2{font-size:calc(49*var(--u))}
+#c4 p{font-size:calc(25*var(--u));background:none;box-shadow:none;margin-bottom:calc(8*var(--u))}
+#c4 h2{font-size:calc(55*var(--u));line-height:1;letter-spacing:-.04em}
+html:not(.wide) #c4 h2 .m{text-align:center}
+#c5 h2{font-size:calc(49*var(--u))}
+#c6 h2{font-size:calc(43*var(--u))}
+#c6 p{display:flex;justify-content:center;gap:calc(20*var(--u));margin-top:calc(12*var(--u))}
+#c6 p span{margin:0;font-size:calc(27*var(--u));font-weight:500;color:var(--blue);line-height:1.05;letter-spacing:-.02em}
+#c6 p small{display:block;font-size:.62em;font-weight:400;color:var(--soft);letter-spacing:0}
+#c7 h2{font-size:calc(55*var(--u))}
+#c8 h1{font-size:calc(70*var(--u))}
+#c9 h2{font-size:calc(60*var(--u))}
+#c10 h2{font-size:calc(46*var(--u))}
+#c11 h1{font-size:calc(236*var(--u));letter-spacing:-.05em;font-weight:300}
+#c11 h2{font-size:calc(42*var(--u))}
+#c11 p{font-size:calc(26*var(--u))}
+#c12 h2{font-size:calc(34*var(--u))}
+#c12 h2 b{font-size:1.24em}
+html:not(.wide) :is(#c10,#c12){padding-top:calc(44*var(--u))}
+.wide #c10 h2{font-size:calc(62*var(--u))}.wide #c12 h2{font-size:calc(41*var(--u))}
+#c13 h2{font-size:calc(62*var(--u))}
+#c14 h2{font-size:calc(41*var(--u))}
+.wide #c6 p{justify-content:flex-start}.wide #c6 p span{margin:0}
