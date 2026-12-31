@@ -324,7 +324,7 @@
   /* Grand écran : la branche sort du cadre à gauche et à droite. Ses bords se fondent plus loin, pour ne jamais paraître coupés. */
   let edge = 16;
   function soften() {
-    const e = Math.round(16 + 20 * (seg(t, .4, 1.8) - seg(t, 4.3, 4.9)));
+    const e = Math.round(16 + 20 * (seg(t, .15, .8) - seg(t, 2.2, 2.8)));
     if (e === edge) return;
     edge = e;
     cv.style.webkitMaskImage = cv.style.maskImage = `linear-gradient(90deg,#0000,#0003 ${(e * .4).toFixed(1)}%,#000 ${e}%,#000 ${100 - e}%,#0003 ${(100 - e * .4).toFixed(1)}%,#0000)`;
